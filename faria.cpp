@@ -1,5 +1,6 @@
-cout <<sugfbshe;
-cot <3rbgvu
+using namespace std;
 int main() {
-    \frvbyun
+
+
+    cout<<"hello world";
 }
