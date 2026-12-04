@@ -6,7 +6,6 @@ char board[SIZE][SIZE];
 bool isDarkSquare(int i,int j) {
     if((i + j) % 2 == 1){
         return true;
-
     }
     return false;
 }
