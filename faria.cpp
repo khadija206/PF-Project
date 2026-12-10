@@ -150,7 +150,21 @@ void makeKing(char board[8][8],int row ,int col) {
         board[row][col]='W';
     }
 }
-
+bool againCapture(char board[8][8],int row,int col,char current_player) {
+    if (validcapture(board,row,col,row-2,col-2,current_player)) {
+        return true;
+    }
+    if (validcapture(board,row,col,row-2,col+2,current_player)) {
+        return true;
+    }
+    if (validcapture(board,row,col,row+2,col-2,current_player)) {
+        return true;
+    }
+    if (validcapture(board,row,col,row+2,col+2,current_player)) {
+        return true;
+    }
+    return false;
+}
 int main() {
 initilizeboard(board);
     printboard(board);
