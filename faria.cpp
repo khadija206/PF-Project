@@ -44,10 +44,10 @@ void printboard(char board[8][8]) {
         cout<<8-row<<" ";
         for (int col=0;col<8;col++) {
             char piece = board[row][col];
-            if (piece == 'r') {
+            if (piece == 'r' || piece=='R') {
                 redcount++;
             }
-            else if (piece == 'w') {
+            else if (piece == 'w' || piece=='W') {
                 whitecount++;
             }
             cout<<" "<<piece<<" ";
@@ -63,8 +63,12 @@ bool validmove(char board[8][8],int from_row,int from_col,int to_row,int to_col,
     {
         return false;
     }
-    if (board[from_row][from_col] != current_player)
+    char piece= board[from_row][from_col];
+    if (current_player=='r' && piece!='r' && piece!='R')
     {
+        return false;
+    }
+    if (current_player=='w' && piece!='w' && piece!='W') {
         return false;
     }
     if (board[to_row][to_col] != '.')
@@ -78,6 +82,11 @@ bool validmove(char board[8][8],int from_row,int from_col,int to_row,int to_col,
 int row_difference=to_row-from_row;
     int col_difference=to_col-from_col;
     if (col_difference==-1 || col_difference==1) {
+        if (piece=='R' || piece=='w') {
+            if (row_difference==1 || row_difference==-1) {
+                return true;
+            }
+        }
         if (current_player=='r' && row_difference==-1) {
             return true;
         }
@@ -96,7 +105,11 @@ bool validcapture(char board[8][8],int from_row,int from_col,int to_row,int to_c
     if (from_row< 0 || from_row>= 8 || from_col< 0 ||from_col>= 8 || to_row<0 ||to_row>= 8 || to_col< 0 || to_col>= 8) {
         return false;
     }
-    if (board[from_row][from_col] != current_player) {
+    char piece= board[from_row][from_col];
+    if (current_player=='r' && piece!='r' && piece!='R') {
+        return false;
+    }
+    if (current_player=='w' && piece!='w' && piece!='W') {
         return false;
     }
     int row_difference=to_row-from_row;
@@ -104,16 +117,17 @@ bool validcapture(char board[8][8],int from_row,int from_col,int to_row,int to_c
     if ((row_difference!=2&& row_difference!=-2 )|| (col_difference!=2 &&col_difference!=-2)) {
         return false;
     }
-    if (current_player=='r' && row_difference!=-2) {
+    if (piece=='r' && row_difference!=-2) {
         return false;
     }
-    if (current_player=='w' && row_difference!=2) {
+    if (piece=='w' && row_difference!=2) {
         return false;
     }
     int midrow= (from_row+to_row)/2;
     int midcol= (from_col+to_col)/2;
-    char oppoent=(current_player=='r')?'w':'r';
-    if (board[midrow][midcol] != oppoent) {
+    char opponent1 =(current_player=='r')?'w':'r';
+    char opponent2= (current_player=='r')?'W':'R';
+    if (board[midrow][midcol] != opponent1 && board[midrow][midcol] != opponent2) {
         return false;
     }
     if (board[to_row][to_col] != '.') {
@@ -128,6 +142,15 @@ void makecapture(char board[8][8],int from_row,int from_col,int to_row,int to_co
     board[to_row][to_col] =board[from_row][from_col];
     board[from_row][from_col] = '.';
 }
+void makeKing(char board[8][8],int row ,int col) {
+    if (board[row][col]== 'r' && row==0) {
+        board[row][col]='R';
+    }
+    else if (board[row][col]=='w' && row==7) {
+        board[row][col]='W';
+    }
+}
+
 int main() {
 initilizeboard(board);
     printboard(board);
