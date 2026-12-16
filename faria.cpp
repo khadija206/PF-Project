@@ -289,9 +289,6 @@ bool hasAnyCapture(char board[8][8], char player)
             {
                 if (againCapture(board, row, col, player))
                 {
-                    cout << "Capture available from row "
-                         << row << ", column " << col << endl;
-
                     return true;
                 }
             }
@@ -310,6 +307,7 @@ initilizeboard(board);
         cin>>r1>>c1;
         cout<<"Enter destination row and column: ";
         cin>>r2>>c2;
+        bool captureRequired = hasAnyCapture(board, current_player);
         if (validcapture(board, r1, c1, r2, c2, current_player))
         {
             char old_piece = board[r1][c1];
@@ -337,7 +335,14 @@ initilizeboard(board);
         }
         else
         {
-            cout << "Invalid move! Try again." << endl;
+            if (captureRequired)
+            {
+                cout<<"A capture is compulsory,You must capture."<<endl;
+            }
+            else
+            {
+                cout<<"Invalid move!Try again."<<endl;
+            }
             continue;
         }
         printboard(board);
