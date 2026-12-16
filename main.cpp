@@ -422,11 +422,9 @@ bool hasLegalMove(char board[8][8], char currentPlayer) {
 void playGame(char board[8][8], char &currentPlayer, bool vsComputer) {
     int r1, c1, r2, c2;
     char saveChoice;
-    printboard(board);
-    displayPieceStatus(board);
     while (true) {
         printboard(board);
-
+        displayPieceStatus(board);
         if (!hasPieces(board, currentPlayer) || !hasLegalMove(board, currentPlayer)) {
             if (currentPlayer == 'r') cout << "White wins!" << endl;
             else cout << "Red wins!" << endl;
