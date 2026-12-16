@@ -82,7 +82,7 @@ bool validmove(char board[8][8],int from_row,int from_col,int to_row,int to_col,
 int row_difference=to_row-from_row;
     int col_difference=to_col-from_col;
     if (col_difference==-1 || col_difference==1) {
-        if (piece=='R' || piece=='w') {
+        if (piece=='R' || piece=='W') {
             if (row_difference==1 || row_difference==-1) {
                 return true;
             }
@@ -150,7 +150,128 @@ void makeKing(char board[8][8],int row ,int col) {
         board[row][col]='W';
     }
 }
+bool againCapture(char board[8][8],int row,int col,char current_player) {
+    if (validcapture(board,row,col,row-2,col-2,current_player)) {
+        return true;
+    }
+    if (validcapture(board,row,col,row-2,col+2,current_player)) {
+        return true;
+    }
+    if (validcapture(board,row,col,row+2,col-2,current_player)) {
+        return true;
+    }
+    if (validcapture(board,row,col,row+2,col+2,current_player)) {
+        return true;
+    }
+    return false;
+}
+void multijump(char board[8][8], int &row, int &col, char current_player) {
+    while (againCapture(board, row, col, current_player))
+    {
+        int next_row, next_col;
+        cout<<"Another capture is possible"<<endl;
+        cout<<"Enter next destination row and column: ";
+        cin>>next_row>>next_col;
+        if (!validcapture(board, row, col, next_row, next_col, current_player))
+        {
+            cout<<"Invalid capture,Try again."<<endl;
+            continue;
+        }
+        char old_piece = board[row][col];
+        makecapture(board, row, col, next_row, next_col);
+        row=next_row;
+        col=next_col;
+        makeKing(board, row, col);
+        printboard(board);
+        if ((old_piece == 'r' && board[row][col] == 'R') ||
+            (old_piece == 'w' && board[row][col] == 'W'))
+        {
+            cout << "Piece became a king. Turn ends!" << endl;
+            break;
+        }
+    }
+}
+bool hasPieces(char board[8][8], char player)
+{
+    for (int row = 0; row < 8; row++)
+    {
+        for (int col = 0; col < 8; col++)
+        {
+            if (player == 'r' &&
+                (board[row][col] == 'r' || board[row][col] == 'R'))
+            {
+                return true;
+            }
+            if (player == 'w' &&
+                (board[row][col] == 'w' || board[row][col] == 'W'))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
 
+bool hasAnyLegalMove(char board[8][8], char player)
+{
+    for (int row = 0; row < 8; row++)
+    {
+        for (int col = 0; col < 8; col++)
+        {
+            if ((player =='r' &&(board[row][col]=='r' || board[row][col] == 'R')) ||
+                (player == 'w' && (board[row][col] == 'w' || board[row][col] == 'W')))
+            {
+                for (int new_row = 0; new_row < 8; new_row++)
+                {
+                    for (int new_col = 0; new_col < 8; new_col++)
+                    {
+                        if (validmove(board, row, col, new_row, new_col, player) ||
+                            validcapture(board, row, col, new_row, new_col, player))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+char checkWinner(char board[8][8])
+{
+    if (!hasPieces(board, 'r') || !hasAnyLegalMove(board, 'r'))
+    {
+        return 'w';
+    }
+    if (!hasPieces(board, 'w') || !hasAnyLegalMove(board, 'w'))
+    {
+        return 'r';
+    }
+    return ' ';
+}
+bool hasAnyCapture(char board[8][8], char player)
+{
+    for (int row = 0; row < 8; row++)
+    {
+        for (int col = 0; col < 8; col++)
+        {
+            if ((player == 'r' &&(board[row][col] == 'r' || board[row][col] == 'R')) ||(player == 'w' &&
+            (board[row][col] == 'w' || board[row][col] == 'W')))
+            {
+                if (againCapture(board, row, col, player))
+                {
+                    cout << "Capture available from row "
+                         << row << ", column " << col << endl;
+
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
 int main() {
 initilizeboard(board);
     printboard(board);
@@ -162,20 +283,44 @@ initilizeboard(board);
         cin>>r1>>c1;
         cout<<"Enter destination row and column: ";
         cin>>r2>>c2;
-        if (validmove(board, r1, c1, r2, c2, current_player))
+        if (validcapture(board, r1, c1, r2, c2, current_player))
+        {
+            char old_piece = board[r1][c1];
+            makecapture(board, r1, c1, r2, c2);
+            int current_row = r2;
+            int current_col = c2;
+            makeKing(board, current_row, current_col);
+            bool promoted =
+                (old_piece == 'r' && board[current_row][current_col] == 'R') ||
+                (old_piece == 'w' && board[current_row][current_col] == 'W');
+            if (!promoted)
+            {
+                multijump(board, current_row, current_col, current_player);
+            }
+            else
+            {
+                cout << "Piece became a king. Turn ends!" << endl;
+            }
+        }
+        else if (validmove(board, r1, c1, r2, c2, current_player))
+
         {
             piecemove(board, r1, c1, r2, c2);
-        }
-        else if (validcapture(board, r1, c1, r2, c2, current_player))
-        {
-            makecapture(board, r1, c1, r2, c2);
+            makeKing(board, r2, c2);
         }
         else
         {
-            cout<<"Invalid move!Try again"<<endl;
+            cout << "Invalid move! Try again." << endl;
             continue;
         }
         printboard(board);
+        char winner = checkWinner(board);
+
+        if (winner != ' ')
+        {
+            cout << "\nPlayer "<<winner<<" wins!"<<endl;
+            break;
+        }
         if (current_player == 'r') {
             current_player = 'w';
         }
