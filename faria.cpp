@@ -40,8 +40,8 @@ void printboard(char board[8][8]) {
     int redcount=0;
     int whitecount=0;
     cout<<"   a  b  c  d  e  f  g  h "<<endl;
-    for (int row=0;row<8;row++) {
-        cout<<8-row<<" ";
+    for (int row=7;row>=0;row--) {
+        cout<<" " <<8-row<<" ";
         for (int col=0;col<8;col++) {
             char piece = board[row][col];
             if (piece == 'r' || piece=='R') {
