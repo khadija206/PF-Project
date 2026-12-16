@@ -127,7 +127,30 @@ bool validcapture(char board[8][8], int from_row, int from_col,
     if (board[to_row][to_col] != '.') return false;
     return true;
 }
-
+void showLegalMoves(char board[8][8],int row, int col,char currentPlayer)
+{
+    char tempBoard[8][8];
+    for (int i = 0; i < 8; i++)
+    {
+        for (int j = 0; j < 8; j++)
+        {
+            tempBoard[i][j]=board[i][j];
+        }
+    }
+    for (int i = 0; i < 8; i++)
+    {
+        for (int j = 0; j < 8; j++)
+        {
+            if (validmove(board, row, col, i, j, currentPlayer) ||
+                validcapture(board, row, col, i, j, currentPlayer))
+            {
+                tempBoard[i][j] = '*';
+            }
+        }
+    }
+    cout << "\n* represents a legal destination\n";
+    printboard(tempBoard);
+}
 void makecapture(char board[8][8], int from_row, int from_col,
                  int to_row, int to_col) {
     int midrow = (from_row + to_row) / 2;
@@ -443,6 +466,12 @@ void playGame(char board[8][8], char &currentPlayer, bool vsComputer) {
             while (true) {
                 cout << "Enter starting row and column (0 to 7): ";
                 cin >> r1 >> c1;
+                if (!isCurrentPlayersPiece(board, r1, c1, currentPlayer))
+                {
+                    cout << "Invalid piece! Select your own piece." << endl;
+                    continue;
+                }
+                showLegalMoves(board, r1, c1, currentPlayer);
                 cout << "Enter destination row and column (0 to 7): ";
                 cin >> r2 >> c2;
 
