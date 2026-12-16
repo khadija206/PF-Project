@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <fstream>
 using namespace std;
 bool convertSquare(string sq, int &row, int &col) {
     if(sq.length() != 2) {
@@ -20,13 +21,11 @@ bool convertSquare(string sq, int &row, int &col) {
     row = 8 - (number - '0');
     return true;
 }
-
 void printSquareName(int row, int col) {
     char letter = 'a' + col;
     char number = '0' + (8 - row);
     cout << letter << number;
 }
-
 bool isInputValid(string str1, string str2, int &r1, int &c1, int &r2, int &c2) {
     bool firstOk = convertSquare(str1, r1, c1);
     bool secondOk = convertSquare(str2, r2, c2);
@@ -35,7 +34,6 @@ bool isInputValid(string str1, string str2, int &r1, int &c1, int &r2, int &c2) 
     }
     return false;
 }
-
 void readMove(char currentPlayer, int &r1, int &c1, int &r2, int &c2) {
     string str1, str2;
     while (true) {
@@ -47,7 +45,6 @@ void readMove(char currentPlayer, int &r1, int &c1, int &r2, int &c2) {
         cout<<"Invalid input! Enter squares from a1 to h8."<<endl;
     }
 }
-
 bool isCurrentPlayersPiece(char board[8][8], int row, int col, char currentPlayer) {
     if (board[row][col] == '.' || board[row][col] == ' ') {
         cout << "Invalid move: That square is empty." << endl;
@@ -59,7 +56,6 @@ bool isCurrentPlayersPiece(char board[8][8], int row, int col, char currentPlaye
     }
     return true;
 }
-
 void switchTurn(char &currentPlayer) {
     if (currentPlayer == 'r') {
         currentPlayer = 'w';
@@ -67,7 +63,6 @@ void switchTurn(char &currentPlayer) {
         currentPlayer = 'r';
     }
 }
-
 bool canCapture(char board[8][8], int i, int j, char currentPlayer, int dRow, int dCol) {
     char opp = 'w';
     if (currentPlayer == 'w') {
@@ -85,7 +80,6 @@ bool canCapture(char board[8][8], int i, int j, char currentPlayer, int dRow, in
     }
     return false;
 }
-
 bool hasAnyCapture(char board[8][8], char currentPlayer) {
     int dir = -1;
     if (currentPlayer == 'w') {
@@ -105,7 +99,6 @@ bool hasAnyCapture(char board[8][8], char currentPlayer) {
     }
     return false;
 }
-
 void listAvailableCaptures(char board[8][8], char currentPlayer) {
     int dir = -1;
     if (currentPlayer == 'w') {
@@ -117,44 +110,132 @@ void listAvailableCaptures(char board[8][8], char currentPlayer) {
             if (board[i][j] == currentPlayer) {
                 if (canCapture(board, i, j, currentPlayer, dir, -1)) {
                     printSquareName(i, j);
-                    cout << " -> ";
+                    cout<<" -> ";
                     printSquareName(i + (2 * dir), j - 2);
-                    cout << endl;
+                    cout<<endl;
                 }
-                if (canCapture(board, i, j, currentPlayer, dir, 1)) {
+                if(canCapture(board, i, j, currentPlayer, dir, 1)){
                     printSquareName(i, j);
                     cout << " -> ";
                     printSquareName(i + (2 * dir), j + 2);
-                    cout << endl;
+                    cout<<endl;
                 }
             }
         }
     }
 }
+bool saveGame(char board[8][8], char currentPlayer) {
+    ofstream fout("checkers.txt");
 
-int main() {
-    char board[8][8];
+    if (!fout) {
+        cout << "File could not be opened!" << endl;
+        return false;
+    }
+
+    fout << currentPlayer << endl;
+
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
+            char piece = board[i][j];
+
+            if (piece == ' ') {
+                piece = '#';
+            }
+
+            fout << piece;
+        }
+        fout << endl;
+    }
+
+    fout.close();
+
+    cout << "Game saved successfully!" << endl;
+    return true;
+}
+bool loadGame(char board[8][8], char &currentPlayer) {
+    ifstream fin("checkers.txt");
+
+    if (!fin) {
+        cout << "No saved game found!" << endl;
+        return false;
+    }
+
+    char tempBoard[8][8];
+    char tempPlayer;
+
+    if (!(fin >> tempPlayer)) {
+        cout << "Invalid save file!" << endl;
+        return false;
+    }
+    if (tempPlayer != 'r' && tempPlayer != 'w') {
+        cout << "Invalid player data!" << endl;
+        return false;
+    }
+
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            if (!(fin >> tempBoard[i][j])) {
+                cout << "File is incomplete!" << endl;
+                return false;
+            }
+
+            if (tempBoard[i][j] == '#') {
+                tempBoard[i][j] = ' ';
+            }
+            else if (tempBoard[i][j] != '.' &&
+                     tempBoard[i][j] != 'r' &&
+                     tempBoard[i][j] != 'w' &&
+                     tempBoard[i][j] != 'R' &&
+                     tempBoard[i][j] != 'W') {
+                cout << "Invalid board data!" << endl;
+                return false;
+                     }
+        }
+    }
+    char extra;
+    if (fin >> extra) {
+        cout << "Invalid save file!" << endl;
+        return false;
+    }
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            board[i][j] = tempBoard[i][j];
+        }
+    }
+    currentPlayer = tempPlayer;
+    fin.close();
+    cout << "Game loaded successfully!" << endl;
+    return true;
+}
+int main() {
+    char board[8][8];
+    for(int i = 0; i < 8; i++) {
+        for(int j = 0; j < 8; j++) {
             board[i][j] = '.';
         }
     }
     board[5][2] = 'r';
     board[4][3] = 'w';
     char currentPlayer = 'r';
+    saveGame(board, currentPlayer);
+    board[5][2] = '.';
+    board[4][3] = 'r';
+    loadGame(board, currentPlayer);
+    cout << "Current player: " << currentPlayer << endl;
     int r1, c1, r2, c2;
-    if (hasAnyCapture(board, currentPlayer)) {
+    if(hasAnyCapture(board, currentPlayer)) {
         listAvailableCaptures(board, currentPlayer);
     }
     readMove(currentPlayer, r1, c1, r2, c2);
-    if (isCurrentPlayersPiece(board, r1, c1, currentPlayer)) {
-        cout << "Valid piece selected! From (" << r1 << "," << c1 << ") to (" << r2 << "," << c2 << ")" << endl;
+    if(isCurrentPlayersPiece(board, r1, c1, currentPlayer)) {
+        cout << "Valid piece selected! From (" << r1 << "," << c1
+             << ") to (" << r2 << "," << c2 << ")" << endl;
         switchTurn(currentPlayer);
         cout << "Next turn: " << currentPlayer << endl;
     }
+
     return 0;
 }
-
 
 
 
