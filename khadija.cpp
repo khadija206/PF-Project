@@ -319,11 +319,40 @@ bool hasLegalMove(char board[8][8], char currentPlayer) {
     }
     return false;
 }
+int countPieces(char board[8][8], char player) {
+    int count = 0;
+    for(int i = 0; i < 8; i++) {
+        for(int j = 0; j < 8; j++) {
+            if(player == 'r' && (board[i][j] == 'r' || board[i][j] == 'R')) {
+                count++;
+            }
+            else if(player == 'w' && (board[i][j] == 'w' || board[i][j] == 'W')) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+void displayPieceStatus(char board[8][8]) {
+    int redRemaining = countPieces(board, 'r');
+    int whiteRemaining = countPieces(board, 'w');
+    int redCaptured = 12 - redRemaining;
+    int whiteCaptured = 12 - whiteRemaining;
+    cout << "\n----- PIECE STATUS -----" << endl;
+    cout << "Red Player:" << endl;
+    cout << "Pieces Remaining: " << redRemaining << endl;
+    cout << "Pieces Captured: " << whiteCaptured << endl;
+    cout << "\nWhite Player:" << endl;
+    cout << "Pieces Remaining: " << whiteRemaining << endl;
+    cout << "Pieces Captured: " << redCaptured << endl;
+    cout << "------------------------" << endl;
+}
 void playGame(char board[8][8], char &currentPlayer, bool vsComputer) {
     int r1,c1,r2,c2;
     char saveChoice;
     while(true) {
         printboard(board);
+        displayPieceStatus(board);
         if(!hasPieces(board,currentPlayer) ||
            !hasLegalMove(board,currentPlayer)) {
             if(currentPlayer == 'r') {
