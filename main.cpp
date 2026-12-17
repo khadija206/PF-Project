@@ -230,7 +230,13 @@ bool convertSquare(string sq, int &row, int &col) {
     row = 8 - (number - '0');
     return true;
 }
-
+bool readSquare(string message, int &row, int &col)
+{
+    string square;
+    cout << message;
+    cin >> square;
+    return convertSquare(square, row, col);
+}
 void printSquareName(int row, int col) {
     char letter = 'a' + col;
     char number = '0' + (8 - row);
@@ -464,17 +470,22 @@ void playGame(char board[8][8], char &currentPlayer, bool vsComputer) {
             bool madeCapture = false;
 
             while (true) {
-                cout << "Enter starting row and column (0 to 7): ";
-                cin >> r1 >> c1;
+                if (!readSquare("Enter starting square (e.g. c3): ", r1, c1))
+                {
+                    cout << "Invalid square!" << endl;
+                    continue;
+                }
                 if (!isCurrentPlayersPiece(board, r1, c1, currentPlayer))
                 {
                     cout << "Invalid piece! Select your own piece." << endl;
                     continue;
                 }
                 showLegalMoves(board, r1, c1, currentPlayer);
-                cout << "Enter destination row and column (0 to 7): ";
-                cin >> r2 >> c2;
-
+                if (!readSquare("Enter destination square (e.g. c4): ", r2, c2))
+                {
+                    cout << "Invalid square!" << endl;
+                    continue;
+                }
                 if (captureRequired) {
                     if (validcapture(board, r1, c1, r2, c2, currentPlayer)) {
                         makecapture(board, r1, c1, r2, c2);
